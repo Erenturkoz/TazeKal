@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/form_draft.dart';
+import '../design/taze_theme.dart';
 
 class DraftStatusLabel extends StatelessWidget {
   const DraftStatusLabel({super.key, required this.draft});
@@ -10,7 +11,7 @@ class DraftStatusLabel extends StatelessWidget {
     builder: (context, status, _) => status == DraftStatus.idle
         ? const SizedBox.shrink()
         : Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: TazeSpace.sm),
             child: Text(
               status == DraftStatus.saving
                   ? 'Taslak kaydediliyor…'

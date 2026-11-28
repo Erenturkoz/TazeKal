@@ -383,7 +383,7 @@ class _ProductFormState extends State<ProductForm> with WidgetsBindingObserver {
           )
         else
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
+            padding: EdgeInsets.symmetric(vertical: TazeSpace.md),
             child: Text(
               'Açılmış süt için bu saklama yerinde süre tahmini yapamıyoruz. Saklama bilgisini düzenle.',
             ),
@@ -435,8 +435,8 @@ class _ProductFormState extends State<ProductForm> with WidgetsBindingObserver {
         margin: const EdgeInsets.only(bottom: TazeSpace.sm),
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 8,
+            horizontal: TazeSpace.lg,
+            vertical: TazeSpace.sm,
           ),
           leading: Icon(
             Icons.calendar_month_outlined,
@@ -485,7 +485,7 @@ class _ProductFormState extends State<ProductForm> with WidgetsBindingObserver {
                 if (draft != null) DraftStatusLabel(draft: draft!),
                 if (saveError != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.only(bottom: TazeSpace.sm),
                     child: Text(
                       saveError!,
                       style: TextStyle(color: scheme.error),
@@ -720,7 +720,7 @@ class _ProductFormState extends State<ProductForm> with WidgetsBindingObserver {
                             if (expiry != null &&
                                 expiry!.isBefore(calendarDay(DateTime.now())))
                               const Padding(
-                                padding: EdgeInsets.all(8),
+                                padding: EdgeInsets.all(TazeSpace.sm),
                                 child: Text(
                                   'Seçtiğin tarih geçmiş. Ürün, tarihi geçenler arasında gösterilecek.',
                                 ),

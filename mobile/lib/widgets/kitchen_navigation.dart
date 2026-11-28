@@ -113,13 +113,8 @@ class KitchenNavigation extends StatelessWidget {
                             onPressed: busy ? null : onAdd,
                             style: FilledButton.styleFrom(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 4,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  TazeRadius.lg,
-                                ),
+                                horizontal: TazeSpace.sm,
+                                vertical: TazeSpace.xs,
                               ),
                             ),
                             child: const Column(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'legal_texts.dart';
+import '../design/taze_theme.dart';
 
 class LegalScreen extends StatelessWidget {
   const LegalScreen({super.key, required this.document});
@@ -21,7 +22,12 @@ class LegalScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+              padding: const EdgeInsets.fromLTRB(
+                TazeSpace.xl,
+                TazeSpace.sm,
+                TazeSpace.xl,
+                TazeSpace.xxl,
+              ),
               children: [
                 Text(document.updated, style: theme.textTheme.bodySmall),
                 for (final section in document.sections) ...[

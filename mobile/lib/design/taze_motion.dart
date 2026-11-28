@@ -5,17 +5,23 @@ import 'package:flutter/services.dart';
 /// came from or went, never decorates. Every helper here becomes instant
 /// when the phone asks for reduced motion.
 abstract final class TazeMotion {
-  /// Press feedback and icon swaps.
-  static const quick = Duration(milliseconds: 120);
+  /// Press feedback and icon swaps (Astryx Matcha `motion.fast`).
+  static const quick = Duration(milliseconds: 125);
 
   /// Small state changes: counts, selections, row exits.
   static const short = Duration(milliseconds: 200);
 
-  /// Page pushes and pops.
-  static const page = Duration(milliseconds: 280);
+  /// Page pushes and pops (Astryx Matcha `motion.medium`).
+  static const page = Duration(milliseconds: 300);
 
-  static const enter = Curves.easeOutCubic;
-  static const exit = Curves.easeInCubic;
+  /// Page pops are a little faster than pushes.
+  static const pageBack = Duration(milliseconds: 220);
+
+  /// Astryx `--ease-entrance` / `--ease-move`: fast start, long soft landing.
+  static const enter = Cubic(0.24, 1, 0.4, 1);
+
+  /// Astryx `--ease-exit`.
+  static const exit = Cubic(0.3, 0, 0.6, 0.6);
 
   static bool reduced(BuildContext context) =>
       MediaQuery.maybeDisableAnimationsOf(context) == true ||
@@ -32,7 +38,7 @@ class TazePageTransitionsBuilder extends PageTransitionsBuilder {
   Duration get transitionDuration => TazeMotion.page;
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 220);
+  Duration get reverseTransitionDuration => TazeMotion.pageBack;
 
   @override
   Widget buildTransitions<T>(

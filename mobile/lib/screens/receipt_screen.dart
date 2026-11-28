@@ -381,19 +381,24 @@ class _ReceiptScreenState extends State<ReceiptScreen>
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+            padding: const EdgeInsets.fromLTRB(
+              TazeSpace.xl,
+              TazeSpace.md,
+              TazeSpace.xl,
+              TazeSpace.lg,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (draft != null) DraftStatusLabel(draft: draft!),
                 if (error != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.only(bottom: TazeSpace.md),
                     child: Text(error!, style: TextStyle(color: scheme.error)),
                   ),
                 if (locked)
                   const Padding(
-                    padding: EdgeInsets.only(bottom: 12),
+                    padding: EdgeInsets.only(bottom: TazeSpace.md),
                     child: LinearProgressIndicator(),
                   ),
                 SizedBox(
@@ -430,9 +435,9 @@ class _ReceiptScreenState extends State<ReceiptScreen>
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
                   TazeSpace.page,
-                  24,
+                  TazeSpace.xl,
                   TazeSpace.page,
-                  24,
+                  TazeSpace.xl,
                 ),
                 children: [
                   Text(
@@ -632,7 +637,12 @@ class _ReviewRow extends StatelessWidget {
         ? 'Tarih yok'
         : '${p!.usesPurchaseEstimate ? 'Tahmini ' : 'SKT '}${displayDate(p.expiresAt)}';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+      padding: const EdgeInsets.fromLTRB(
+        TazeSpace.xs,
+        TazeSpace.xs,
+        TazeSpace.xs,
+        TazeSpace.sm,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -679,7 +689,12 @@ class _ReviewRow extends StatelessWidget {
           ),
           if (included)
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+              padding: const EdgeInsets.fromLTRB(
+                TazeSpace.md,
+                TazeSpace.xs,
+                TazeSpace.md,
+                0,
+              ),
               child: _PlacePicker(
                 value: p?.location ?? 'Buzdolabı',
                 enabled: !locked,
@@ -711,7 +726,9 @@ class _PlacePicker extends StatelessWidget {
         for (final place in _places)
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(right: place == _places.last ? 0 : 6),
+              padding: EdgeInsets.only(
+                right: place == _places.last ? 0 : TazeSpace.sm,
+              ),
               child: _PlaceChip(
                 style: StorageStyle.of(place),
                 selected: place == value,
@@ -764,7 +781,7 @@ class _PlaceChip extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: TazeSpace.xs),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

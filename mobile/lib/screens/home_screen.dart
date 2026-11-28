@@ -444,18 +444,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Taze Kal',
-                      style: TextStyle(
-                        fontSize: 20,
-                        letterSpacing: -.3,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
+                        letterSpacing: -.3,
                       ),
                     ),
                     Text(
                       longDay(DateTime.now()),
-                      style: TextStyle(
-                        fontSize: 12,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w400,
                         color: scheme.onSurfaceVariant,
                       ),

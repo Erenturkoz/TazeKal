@@ -36,6 +36,16 @@ void main() {
       );
     }
     await fonts.load();
+    // Astryx Matcha gövde fontu: uygulamayla gelen DM Sans.
+    final dmSans = FontLoader('DM Sans');
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      dmSans.addFont(
+        Future.value(
+          ByteData.sublistView(File('fonts/DMSans-$w.ttf').readAsBytesSync()),
+        ),
+      );
+    }
+    await dmSans.load();
     final icons = FontLoader('MaterialIcons')
       ..addFont(
         Future.value(

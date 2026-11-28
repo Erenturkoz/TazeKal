@@ -2,27 +2,36 @@
 
 ## Yön
 
-Sakin, bilgi öncelikli bir mutfak envanteri. Slogan, büyük karşılama başlıkları ve süs amaçlı renk blokları kullanılmaz; ekran önce sayıyı, sonra ürünü gösterir. Yeşil marka, sıcak kırık beyaz zemin, beyaz kartlar ve ince kenarlıklar. Ağdan görsel/font gerektirmeyen yerel vektör çizimi ve Material ikonları.
+Sakin, bilgi öncelikli bir mutfak envanteri. Slogan, büyük karşılama başlıkları ve süs amaçlı renk blokları kullanılmaz; ekran önce sayıyı, sonra ürünü gösterir.
+
+Görsel dil Meta'nın açık kaynak tasarım sistemi **Astryx**'in (https://astryx.atmeta.com, MIT) **Matcha** temasından gelir: zeytin yeşili accent, krem gövde zemini, beyaz kartlar, yumuşak adaçayı kenarlıklar, hap biçimli düğmeler ve DM Sans. Astryx yalnızca React/web için yayımlandığından Flutter'a paket olarak değil, token'ları temaya taşınarak uygulanmıştır; Material bileşenleri Astryx değerleriyle biçimlenir. Matcha'nın el yazısı başlık fontu (Playwrite) okunurluk için kullanılmaz; başlıklar da DM Sans'tır.
 
 ## Tasarım token'ları (`lib/design/taze_theme.dart`)
 
-| Token | Değerler | Kullanım |
-|---|---|---|
-| `TazeSpace` | 4 / 8 / 12 / 16 / 24 / 32, ekran kenarı 20 | Tüm boşluklar. Serbest sayı yazılmaz. |
-| `TazeRadius` | 10 / 14 / 20 / 28 | Rozet, düğme-alan, kart, alt sayfa. |
-| Tipografi | 28 / 24 / 22 / 18 / 16 / 14 / 13 / 12 | `textTheme` üzerinden. 12'nin altı kullanılmaz; BÜYÜK HARF etiket yok. |
-| `TazeStatusColors` | caution, danger (+ container), card | Tarih uyarıları. Depolama renginden bağımsızdır, her zaman metin ve ikonla birlikte. |
+| Token | Değerler | Astryx karşılığı | Kullanım |
+|---|---|---|---|
+| `AstryxMatcha` | n20 #3E481D, n30 #5A6B2A, n85 #DCE3CE, n95 #F0F0E0; koyu d5 #12140E, d15 #1E2016, d75 #C0CBA9 | `neutral.light/dark[…]` | Yalnızca tema içinde; ekranlar `ColorScheme` kullanır. |
+| `ColorScheme` | primary = accent, surface = gövde, onSurfaceVariant = ikincil metin, outlineVariant = kenarlık, outline = vurgulu kenarlık | `--color-accent`, `--color-background-body`, `--color-text-secondary`, `--color-border(-emphasized)` | Tüm renkler. |
+| `TazeSpace` | 2 / 4 / 8 / 12 / 16 / 24 / 32, ekran kenarı 20 | `--spacing-0-5 … 8` | Tüm boşluklar. Serbest sayı yazılmaz. |
+| `TazeRadius` | 6 / 12 / 18 / 28 / full | `--radius-inner / element / container / chat / full` | Rozet, alan-satır, kart, alt sayfa; düğme ve çip hap biçimli. |
+| `TazeShadow.low` | 2/4 + 4/8 px, accent tonlu | `--shadow-low` | Yalnızca seçili segment gibi yükseltilmiş küçük yüzeyler. |
+| Tipografi | DM Sans; 30 / 26 / 22 / 19 / 16 / 14 / 13 / 12 | Astryx ölçeği (base 16) | `textTheme` üzerinden. 12'nin altı kullanılmaz; BÜYÜK HARF etiket yok. |
+| `TazeStatusColors` | caution #836700, danger #CC0000 (+ muted container) | `--color-text-warning/error`, `--color-*-muted` | Tarih uyarıları. Depolama renginden bağımsızdır, her zaman metin ve ikonla birlikte. |
+
+DM Sans `fonts/` altında uygulamayla gelir (SIL OFL, `fonts/DMSans-OFL.txt`); ağdan font indirilmez.
 
 Düğme, alan, çip, kart, diyalog ve alt sayfa stilleri temada tanımlıdır; ekranlarda tekrar yazılmaz.
 
 ## Depolama alanları
 
-| Alan | Ana renk | Açık yüzey |
-|---|---|---|
-| Tümü | #245B43 | #E8EFDF |
-| Buzdolabı | #35684D | #E4EEE3 |
-| Kiler | #885B24 | #F4EAD8 |
-| Dondurucu | #366B85 | #E2EFF5 |
+Astryx kategorik renkleri: ön plan `--color-text-<renk>`, zemin `--color-background-<renk>` (%20) karttaki sonucu.
+
+| Alan | Astryx rengi | Açık: ön plan / zemin | Koyu: ön plan / zemin |
+|---|---|---|---|
+| Tümü | gray | #3E481D / #E2E5DA | #C0CBA9 / #2A2E1E |
+| Buzdolabı | teal | #245546 / #D5E1DE | #6CCAAA / #2A3E30 |
+| Kiler | orange | #6A5031 / #F3E4D2 | #E0A04A / #42361D |
+| Dondurucu | blue | #2E4A6E / #D8DFE8 | #8DBCE0 / #2B3542 |
 
 Depolama rengi yalnızca seçili depolama sekmesinde ve ürün ikonunun zemininde kullanılır. Sayfa zemini ve başlıklar renk değiştirmez. Koyu temada yüzeyler ve renklerin açıklığı ayrıca belirlenir.
 
@@ -51,7 +60,7 @@ Tasarım kaynağı: Claude Design tuvali (Mutfağım, Boş mutfak, Hatırlatmala
 | Arayüz | history, bell, bellOff, user, search, sort, check, plus, receipt, edit, brand | Alt menü, üst çubuk, arama/sıralama, hızlı tüketme, ekleme sayfası, marka |
 
 ## Hareket (`lib/design/taze_motion.dart`)
-- Hareket bir şeyin nereden geldiğini ya da nereye gittiğini anlatır; süs değildir. Süreler: basma 120 ms, küçük durum değişimi 200 ms, sayfa 280 ms (geri 220 ms). Giriş `easeOutCubic`, çıkış `easeInCubic`.
+- Hareket bir şeyin nereden geldiğini ya da nereye gittiğini anlatır; süs değildir. Süreler Astryx Matcha `motion` değerlerinden: basma 125 ms, küçük durum değişimi 200 ms, sayfa 300 ms (geri 220 ms). Giriş Astryx `--ease-entrance` (cubic-bezier 0.24, 1, 0.4, 1), çıkış `--ease-exit` (0.3, 0, 0.6, 0.6).
 - Sayfa geçişi: yeni sayfa kısa bir mesafe sağdan gelir ve hızla opaklaşır; alttaki sayfa biraz sola kayıp kararır. iOS'ta kenardan kaydırma için Cupertino geçişi kalır.
 - Basma: `Pressable` düğmeyi parmak basılıyken hafifçe küçültür (0.88–0.98). Dokunma alanı ve erişilebilirlik etiketi değişmez.
 - "Tükettim": tik dolar, satır katlanarak listeden çıkar, özet sayıları kayarak yenilenir. Kayıt başarısız olursa satır geri açılır.
@@ -69,6 +78,6 @@ En az 48 dp eylem hedefleri, açıklamalı ikonlar, doğal metin ölçekleme, b�
 
 ## Sonraki aşamalar
 
-Kullanıcı profilleri/giriş ekranları ve Node.js + TypeScript + NestJS + PostgreSQL API bağlantısı eklendi. Hesap ekranları aynı yeşil tasarım sistemini kullanır. Ürün ekleme/OCR ve bulut ürün eşitlemesi sonraki aşamadır. Yerel ProductRepository kimlik servisinden ayrıdır; mevcut bildirimler halen cihazda planlanır, FCM sonraki aşamadır.
+Kullanıcı profilleri/giriş ekranları ve Node.js + TypeScript + NestJS + PostgreSQL API bağlantısı eklendi. Hesap ekranları aynı Astryx Matcha tasarım sistemini kullanır. Ürün ekleme/OCR ve bulut ürün eşitlemesi sonraki aşamadır. Yerel ProductRepository kimlik servisinden ayrıdır; mevcut bildirimler halen cihazda planlanır, FCM sonraki aşamadır.
 
 Bozulma tahmini için ilk tercih ambalaj bilgisi ve saklama/açılma koşullarına dayanan, kaynağı belli kural tabanı; model eğitimi için etiketli veri gereksinimi ayrıca değerlendirilir. Tahminler doğrulanmış son tüketim tarihi gibi sunulmaz.

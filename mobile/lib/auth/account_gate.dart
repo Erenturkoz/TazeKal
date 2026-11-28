@@ -7,6 +7,7 @@ import 'auth_screen.dart';
 import 'profile_screen.dart';
 import '../services/receipt_scanner.dart';
 import '../widgets/loading_skeleton.dart';
+import '../design/taze_theme.dart';
 
 class AccountGate extends StatefulWidget {
   const AccountGate({
@@ -140,7 +141,7 @@ class _AccountGateState extends State<AccountGate> {
         body: SafeArea(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(TazeSpace.xl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
