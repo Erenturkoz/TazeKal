@@ -4,6 +4,7 @@ import 'auth_controller.dart';
 import '../legal/legal_screen.dart';
 import '../widgets/connection_status.dart';
 import '../widgets/loading_skeleton.dart';
+import '../design/taze_theme.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
@@ -140,7 +141,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             constraints: const BoxConstraints(maxWidth: 560),
             child: MotionReveal(
               child: ListView(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(TazeSpace.xl),
                 children: [
                   const ConnectionBanner(),
                   if (busy) SlowRequestHint(auth: widget.auth),
@@ -300,7 +301,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   if (error != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 16),
+                      padding: const EdgeInsets.only(top: TazeSpace.lg),
                       child: Text(
                         error!,
                         style: TextStyle(
@@ -317,13 +318,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+          padding: const EdgeInsets.fromLTRB(
+            TazeSpace.xl,
+            TazeSpace.md,
+            TazeSpace.xl,
+            TazeSpace.lg,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (busy)
                 const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: TazeSpace.md),
                   child: LinearProgressIndicator(),
                 ),
               SizedBox(

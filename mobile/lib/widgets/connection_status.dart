@@ -119,8 +119,18 @@ class ConnectionBanner extends StatelessWidget {
               : Semantics(
                   liveRegion: true,
                   child: Container(
-                    margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                    padding: const EdgeInsets.fromLTRB(14, 12, 8, 8),
+                    margin: const EdgeInsets.fromLTRB(
+                      TazeSpace.lg,
+                      TazeSpace.sm,
+                      TazeSpace.lg,
+                      TazeSpace.sm,
+                    ),
+                    padding: const EdgeInsets.fromLTRB(
+                      TazeSpace.md,
+                      TazeSpace.md,
+                      TazeSpace.sm,
+                      TazeSpace.sm,
+                    ),
                     decoration: BoxDecoration(
                       color: scheme.secondaryContainer,
                       borderRadius: BorderRadius.circular(TazeRadius.md),
@@ -152,7 +162,10 @@ class ConnectionBanner extends StatelessWidget {
                         ),
                         if (localData)
                           Padding(
-                            padding: const EdgeInsets.only(left: 30, top: 4),
+                            padding: const EdgeInsets.only(
+                              left: 30,
+                              top: TazeSpace.xs,
+                            ),
                             child: Text(
                               'Ürünlerin bu cihazda kayıtlı. Stok ve hatırlatmalarını kullanabilirsin.',
                               style: TextStyle(
@@ -193,7 +206,7 @@ class SlowRequestHint extends StatelessWidget {
     builder: (context, _) => !auth.api.slow
         ? const SizedBox.shrink()
         : Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.symmetric(vertical: TazeSpace.md),
             child: Semantics(
               liveRegion: true,
               child: const Text(

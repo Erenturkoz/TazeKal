@@ -250,7 +250,7 @@ class KitchenDashboard extends StatelessWidget {
                                 ? 'Ürün ara'
                                 : '$location içinde ara',
                             prefixIcon: const Padding(
-                              padding: EdgeInsets.all(14),
+                              padding: EdgeInsets.all(TazeSpace.md),
                               child: TazeIconView(TazeIcon.search, size: 20),
                             ),
                             suffixIcon: query.isEmpty
@@ -373,7 +373,7 @@ class _WelcomeCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           TazeSpace.xl,
-          TazeSpace.xl + 4,
+          TazeSpace.xl + TazeSpace.xs,
           TazeSpace.xl,
           TazeSpace.xl,
         ),
@@ -416,7 +416,6 @@ class _WelcomeCard extends StatelessWidget {
             Text(
               'Ürünlerini ve son tüketim tarihlerini ekle. Tarihi yaklaşanları sıralar, istersen telefonuna hatırlatırız.',
               style: theme.textTheme.bodyLarge?.copyWith(
-                fontSize: 15,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
@@ -451,7 +450,7 @@ class _Hints extends StatelessWidget {
     final theme = Theme.of(context);
     final color = theme.colorScheme.onSurfaceVariant;
     Widget hint(TazeIcon icon, String text) => Padding(
-      padding: const EdgeInsets.only(bottom: TazeSpace.md + 2),
+      padding: const EdgeInsets.only(bottom: TazeSpace.md + TazeSpace.xxs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -519,7 +518,7 @@ class _Summary extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: TazeSpace.lg,
-          vertical: large ? TazeSpace.sm : TazeSpace.md + 2,
+          vertical: large ? TazeSpace.sm : TazeSpace.md + TazeSpace.xxs,
         ),
         // Büyük metinde sayı etiketin yanına alınır; kart gereksiz uzamaz.
         child: large
@@ -590,26 +589,24 @@ class _StorageTabs extends StatelessWidget {
               : TazeMotion.short,
           curve: TazeMotion.enter,
           decoration: BoxDecoration(
-            color: on ? colors.card : colors.card.withValues(alpha: 0),
-            borderRadius: BorderRadius.circular(TazeRadius.sm + 2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: on ? .12 : 0),
-                blurRadius: 3,
-                offset: const Offset(0, 1),
-              ),
-            ],
+            color:
+                (theme.brightness == Brightness.dark
+                        ? scheme.surfaceContainerHighest
+                        : colors.card)
+                    .withValues(alpha: on ? 1 : 0),
+            borderRadius: BorderRadius.circular(TazeRadius.full),
+            boxShadow: TazeShadow.low(context, opacity: on ? 1 : 0),
           ),
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
-              borderRadius: BorderRadius.circular(TazeRadius.sm + 2),
+              borderRadius: BorderRadius.circular(TazeRadius.full),
               onTap: () => onSelected(s.name),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 2,
+                    horizontal: TazeSpace.xxs,
                     vertical: TazeSpace.xs,
                   ),
                   child: Column(
@@ -648,7 +645,7 @@ class _StorageTabs extends StatelessWidget {
       padding: const EdgeInsets.all(TazeSpace.xs),
       decoration: BoxDecoration(
         color: colors.track,
-        borderRadius: BorderRadius.circular(TazeRadius.md + 2),
+        borderRadius: BorderRadius.circular(TazeRadius.full),
       ),
       child: twoRows
           ? Column(
@@ -1038,7 +1035,7 @@ class _ProductRowBody extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: TazeSpace.lg,
-                    vertical: TazeSpace.md + 2,
+                    vertical: TazeSpace.md + TazeSpace.xxs,
                   ),
                   decoration: BoxDecoration(
                     color: bg,
@@ -1205,7 +1202,7 @@ class _ProductRowBody extends StatelessWidget {
                   onTap: () => details(context),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      TazeSpace.md + 2,
+                      TazeSpace.md + TazeSpace.xxs,
                       TazeSpace.md,
                       TazeSpace.sm,
                       TazeSpace.md,
@@ -1233,8 +1230,7 @@ class _ProductRowBody extends StatelessWidget {
                           children: [
                             Text(
                               status.short,
-                              style: TextStyle(
-                                fontSize: 15,
+                              style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: status.color(context),
                               ),

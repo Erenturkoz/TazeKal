@@ -81,8 +81,13 @@ class SyncStatus extends StatelessWidget {
             ? 'Ürünlerin hesabına eşitlendi'
             : 'Hesabınla eşitleme hazırlanıyor';
         return Container(
-          margin: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-          padding: const EdgeInsets.all(14),
+          margin: const EdgeInsets.fromLTRB(
+            TazeSpace.xl,
+            TazeSpace.sm,
+            TazeSpace.xl,
+            TazeSpace.sm,
+          ),
+          padding: const EdgeInsets.all(TazeSpace.md),
           decoration: BoxDecoration(
             color: scheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(TazeRadius.md),
@@ -112,12 +117,12 @@ class SyncStatus extends StatelessWidget {
               ),
               if (sync.error != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.only(top: TazeSpace.sm),
                   child: Text(sync.error!),
                 ),
               if (guest)
                 const Padding(
-                  padding: EdgeInsets.only(top: 6),
+                  padding: EdgeInsets.only(top: TazeSpace.sm),
                   child: Text(
                     'Hesaba giriş yaparak ürünlerini hesabına kaydedip diğer cihazlarında kullanabilirsin.',
                   ),
@@ -203,14 +208,14 @@ class _SyncConflictsState extends State<SyncConflicts> {
         }
         final conflicts = widget.sync.conflicts;
         return ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(TazeSpace.xl),
           children: [
             const Text(
               'İki cihaz aynı ürünü değiştirmiş. Her iki sürüm korunuyor; hangisini kullanacağını seç.',
             ),
             if (error != null)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: TazeSpace.md),
                 child: Text(
                   error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
@@ -218,14 +223,14 @@ class _SyncConflictsState extends State<SyncConflicts> {
               ),
             if (conflicts.isEmpty)
               const Padding(
-                padding: EdgeInsets.only(top: 24),
+                padding: EdgeInsets.only(top: TazeSpace.xl),
                 child: Text('Bekleyen bir fark yok.'),
               ),
             for (final conflict in conflicts)
               Card(
-                margin: const EdgeInsets.only(top: 16),
+                margin: const EdgeInsets.only(top: TazeSpace.lg),
                 child: Padding(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(TazeSpace.lg),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

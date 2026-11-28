@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design/taze_theme.dart';
+import '../design/taze_icons.dart';
 import 'auth_api.dart';
 import 'auth_controller.dart';
 import '../legal/legal_screen.dart';
@@ -73,20 +74,21 @@ class _AuthScreenState extends State<AuthScreen> {
                 child: Form(
                   key: form,
                   child: ListView(
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(TazeSpace.xl),
                     children: [
                       const ConnectionBanner(),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Container(
-                          padding: const EdgeInsets.all(18),
+                          padding: const EdgeInsets.all(TazeSpace.lg),
                           decoration: BoxDecoration(
                             color: theme.colorScheme.primaryContainer,
                             borderRadius: BorderRadius.circular(TazeRadius.lg),
                           ),
-                          child: Icon(
-                            Icons.eco_outlined,
+                          child: TazeIconView(
+                            TazeIcon.brand,
                             size: 36,
+                            strokeWidth: 2,
                             color: theme.colorScheme.primary,
                           ),
                         ),
@@ -199,7 +201,9 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ),
                                   Expanded(
                                     child: Padding(
-                                      padding: const EdgeInsets.only(top: 4),
+                                      padding: const EdgeInsets.only(
+                                        top: TazeSpace.xs,
+                                      ),
                                       child: Wrap(
                                         crossAxisAlignment:
                                             WrapCrossAlignment.center,
@@ -224,7 +228,9 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                               if (field.hasError)
                                 Padding(
-                                  padding: const EdgeInsets.only(left: 12),
+                                  padding: const EdgeInsets.only(
+                                    left: TazeSpace.md,
+                                  ),
                                   child: Text(
                                     field.errorText!,
                                     style: TextStyle(
@@ -238,7 +244,9 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                       if (error != null)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: TazeSpace.md,
+                          ),
                           child: Semantics(
                             liveRegion: true,
                             child: Text(
@@ -252,7 +260,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       FilledButton(
                         onPressed: busy ? null : submit,
                         child: Padding(
-                          padding: const EdgeInsets.all(14),
+                          padding: const EdgeInsets.all(TazeSpace.md),
                           child: busy
                               ? Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -282,7 +290,9 @@ class _AuthScreenState extends State<AuthScreen> {
                         children: [
                           Expanded(child: Divider()),
                           Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: TazeSpace.lg,
+                            ),
                             child: Text('veya'),
                           ),
                           Expanded(child: Divider()),
@@ -292,7 +302,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       OutlinedButton(
                         onPressed: busy ? null : () => submit(google: true),
                         child: const Padding(
-                          padding: EdgeInsets.all(14),
+                          padding: EdgeInsets.all(TazeSpace.md),
                           child: Text('Google ile devam et'),
                         ),
                       ),
