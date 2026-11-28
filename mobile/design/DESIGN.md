@@ -50,6 +50,15 @@ Tasarım kaynağı: Claude Design tuvali (Mutfağım, Boş mutfak, Hatırlatmala
 | Boş durum | emptyKitchen, noResults, allGood | Arama sonucu yok, hatırlatma yok, boş liste |
 | Arayüz | history, bell, bellOff, user, search, sort, check, plus, receipt, edit, brand | Alt menü, üst çubuk, arama/sıralama, hızlı tüketme, ekleme sayfası, marka |
 
+## Hareket (`lib/design/taze_motion.dart`)
+- Hareket bir şeyin nereden geldiğini ya da nereye gittiğini anlatır; süs değildir. Süreler: basma 120 ms, küçük durum değişimi 200 ms, sayfa 280 ms (geri 220 ms). Giriş `easeOutCubic`, çıkış `easeInCubic`.
+- Sayfa geçişi: yeni sayfa kısa bir mesafe sağdan gelir ve hızla opaklaşır; alttaki sayfa biraz sola kayıp kararır. iOS'ta kenardan kaydırma için Cupertino geçişi kalır.
+- Basma: `Pressable` düğmeyi parmak basılıyken hafifçe küçültür (0.88–0.98). Dokunma alanı ve erişilebilirlik etiketi değişmez.
+- "Tükettim": tik dolar, satır katlanarak listeden çıkar, özet sayıları kayarak yenilenir. Kayıt başarısız olursa satır geri açılır.
+- Depolama sekmesinde seçili yüzey yumuşakça geçer; bildirim zili açılıp kapanırken ikon değişimi canlandırılır.
+- Telefonda "animasyonları kaldır" / azaltılmış hareket açıksa hepsi anında olur (`TazeMotion.reduced`).
+- Kayıt: `flutter test tool/motion_preview_test.dart` kareleri `build/motion/` altına yazar.
+
 ## Erişilebilirlik ve performans
 
 En az 48 dp eylem hedefleri, açıklamalı ikonlar, doğal metin ölçekleme, büyük metinde 2 sütun depolama sekmeleri ve dikey özet, koyu/açık tema, SafeArea ve kaydırma altında kalan son ürünler için alt boşluk. Renk tek başına bilgi taşımaz. Dekoratif ikonlar ekran okuyucudan gizlidir; hızlı tüketme düğmesi "<ürün>: tükettim" olarak okunur. Listeler SliverList ile ihtiyaç oldukça oluşturulur. Sürekli/dekoratif animasyon yoktur.
