@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../design/taze_theme.dart';
 import '../domain/expiry_prediction.dart';
 import '../domain/food_category.dart';
 import '../domain/product.dart';
@@ -44,7 +45,10 @@ class ShelfLifePanel extends StatelessWidget {
                 const SizedBox(height: 4),
                 for (final reason in guess.reasons) Text('• $reason'),
                 const SizedBox(height: 4),
-                const Text(FoodCategory.source, style: TextStyle(fontSize: 12)),
+                Text(
+                  FoodCategory.source,
+                  style: Theme.of(ctx).textTheme.bodySmall,
+                ),
                 const SizedBox(height: 12),
               ],
               if (product.usesPurchaseEstimate && purchase != null) ...[
@@ -106,10 +110,10 @@ class ShelfLifePanel extends StatelessWidget {
         ? 'Ambalaj tarihinin son günü'
         : 'Ambalaj tarihine $unopened gün';
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(TazeSpace.lg),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(TazeRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,11 +121,7 @@ class ShelfLifePanel extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.auto_awesome_outlined,
-                size: 20,
-                color: scheme.primary,
-              ),
+              Icon(Icons.timelapse_rounded, size: 20, color: scheme.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -171,14 +171,14 @@ class ShelfLifePanel extends StatelessWidget {
             ),
             Text(
               '${guess.category!.label} • ${guess.confidenceLabel} • Bildirim gönderilmez',
-              style: const TextStyle(fontSize: 12),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
           if (product.usesEstimate) ...[
             const SizedBox(height: 8),
-            const Text(
+            Text(
               '0–4°C’de saklama varsayımı • Bozulma ölçümü değildir.',
-              style: TextStyle(fontSize: 12),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
           if (showSource)
