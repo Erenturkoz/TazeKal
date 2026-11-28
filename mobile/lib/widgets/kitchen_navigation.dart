@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design/taze_icons.dart';
+import '../design/taze_motion.dart';
 import '../design/taze_theme.dart';
 
 /// Keeps the primary action within the navigation area, clear of stock cards.
@@ -73,14 +74,18 @@ class KitchenNavigation extends StatelessWidget {
                         ),
                         child: SizedBox(
                           width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: busy ? null : onAdd,
-                            icon: const TazeIconView(
-                              TazeIcon.plus,
-                              size: 20,
-                              strokeWidth: 2,
+                          child: Pressable(
+                            enabled: !busy,
+                            scale: .98,
+                            child: FilledButton.icon(
+                              onPressed: busy ? null : onAdd,
+                              icon: const TazeIconView(
+                                TazeIcon.plus,
+                                size: 20,
+                                strokeWidth: 2,
+                              ),
+                              label: const Text('Ürün ekle'),
                             ),
-                            label: const Text('Ürün ekle'),
                           ),
                         ),
                       ),
@@ -98,43 +103,47 @@ class KitchenNavigation extends StatelessWidget {
                         TazeSpace.md,
                         TazeSpace.sm,
                       ),
-                      child: SizedBox(
-                        width: 84,
-                        height: 56,
-                        child: FilledButton(
-                          onPressed: busy ? null : onAdd,
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 4,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                TazeRadius.lg,
+                      child: Pressable(
+                        enabled: !busy,
+                        scale: .94,
+                        child: SizedBox(
+                          width: 84,
+                          height: 56,
+                          child: FilledButton(
+                            onPressed: busy ? null : onAdd,
+                            style: FilledButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 4,
                               ),
-                            ),
-                          ),
-                          child: const Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              TazeIconView(
-                                TazeIcon.plus,
-                                size: 22,
-                                strokeWidth: 2,
-                              ),
-                              SizedBox(height: 1),
-                              Text(
-                                'Ürün ekle',
-                                maxLines: 1,
-                                softWrap: false,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  height: 1.15,
-                                  fontWeight: FontWeight.w700,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  TazeRadius.lg,
                                 ),
                               ),
-                            ],
+                            ),
+                            child: const Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                TazeIconView(
+                                  TazeIcon.plus,
+                                  size: 22,
+                                  strokeWidth: 2,
+                                ),
+                                SizedBox(height: 1),
+                                Text(
+                                  'Ürün ekle',
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    height: 1.15,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

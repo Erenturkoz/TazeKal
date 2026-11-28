@@ -8,6 +8,7 @@ import '../widgets/kitchen_dashboard.dart';
 import '../widgets/kitchen_navigation.dart';
 import '../widgets/loading_skeleton.dart';
 import '../design/taze_icons.dart';
+import '../design/taze_motion.dart';
 import '../design/taze_theme.dart';
 import '../widgets/status_message.dart';
 import '../services/receipt_scanner.dart';
@@ -479,7 +480,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: IconButton(
               onPressed: busy ? null : settings,
               tooltip: 'Hatırlatma ayarları',
-              icon: TazeIconView(enabled ? TazeIcon.bell : TazeIcon.bellOff),
+              icon: AnimatedIconSwap(
+                child: TazeIconView(
+                  enabled ? TazeIcon.bell : TazeIcon.bellOff,
+                  key: ValueKey(enabled),
+                ),
+              ),
             ),
           ),
         ],

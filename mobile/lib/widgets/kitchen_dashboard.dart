@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design/taze_icons.dart';
+import '../design/taze_motion.dart';
 import '../design/taze_theme.dart';
 import '../domain/product.dart';
 import 'shelf_life_panel.dart';
@@ -38,7 +39,8 @@ class KitchenDashboard extends StatelessWidget {
   final ValueChanged<String> onLocation, onSearch;
   final VoidCallback onSort, onAdd, onSettings;
   final VoidCallback? onReceipt;
-  final ValueChanged<Product> onConsume, onOpen, onEdit, onRemove;
+  final Future<void> Function(Product) onConsume;
+  final ValueChanged<Product> onOpen, onEdit, onRemove;
   final String? notificationError;
   final bool showConsumed;
   final ValueChanged<bool>? onHistoryFilter;
@@ -340,6 +342,7 @@ class KitchenDashboard extends StatelessWidget {
               sliver: SliverList.builder(
                 itemCount: items.length,
                 itemBuilder: (context, index) => _ProductRow(
+                  key: ValueKey(items[index].id),
                   product: items[index],
                   now: now,
                   busy: busy,
@@ -418,10 +421,13 @@ class _WelcomeCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: TazeSpace.lg + 4),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const TazeIconView(TazeIcon.plus, size: 20),
-              label: const Text('İlk ürünü ekle'),
+            Pressable(
+              scale: .98,
+              child: FilledButton.icon(
+                onPressed: onAdd,
+                icon: const TazeIconView(TazeIcon.plus, size: 20),
+                label: const Text('İlk ürünü ekle'),
+              ),
             ),
             if (onReceipt != null) ...[
               const SizedBox(height: TazeSpace.sm),
@@ -501,8 +507,8 @@ class _Summary extends StatelessWidget {
       item.label,
       style: theme.textTheme.labelMedium?.copyWith(color: item.color),
     );
-    Widget value(_SummaryItem item) => Text(
-      '${item.value}',
+    Widget value(_SummaryItem item) => AnimatedCount(
+      item.value,
       style: theme.textTheme.headlineMedium?.copyWith(
         color: item.emphasize ? item.color : null,
       ),
@@ -577,41 +583,58 @@ class _StorageTabs extends StatelessWidget {
         button: true,
         label: '${s.name}, $count ürün',
         excludeSemantics: true,
-        child: Material(
-          color: on ? colors.card : Colors.transparent,
-          elevation: on ? 1 : 0,
-          shadowColor: Colors.black26,
-          borderRadius: BorderRadius.circular(TazeRadius.sm + 2),
-          child: InkWell(
+        // Seçili yüzey yumuşakça belirir; azaltılmış harekette anında değişir.
+        child: AnimatedContainer(
+          duration: TazeMotion.reduced(context)
+              ? Duration.zero
+              : TazeMotion.short,
+          curve: TazeMotion.enter,
+          decoration: BoxDecoration(
+            color: on ? colors.card : colors.card.withValues(alpha: 0),
             borderRadius: BorderRadius.circular(TazeRadius.sm + 2),
-            onTap: () => onSelected(s.name),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 2,
-                  vertical: TazeSpace.xs,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      s.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontSize: 13,
-                        fontWeight: on ? FontWeight.w700 : FontWeight.w600,
-                        color: on && s.name != 'Tümü'
-                            ? s.foreground(context)
-                            : scheme.onSurface,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: on ? .12 : 0),
+                blurRadius: 3,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(TazeRadius.sm + 2),
+              onTap: () => onSelected(s.name),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 2,
+                    vertical: TazeSpace.xs,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        s.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontSize: 13,
+                          fontWeight: on ? FontWeight.w700 : FontWeight.w600,
+                          color: on && s.name != 'Tümü'
+                              ? s.foreground(context)
+                              : scheme.onSurface,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '$count',
-                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
-                    ),
-                  ],
+                      Text(
+                        '$count',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -850,8 +873,12 @@ class _Status {
   }
 }
 
-class _ProductRow extends StatelessWidget {
+/// A stock row that leaves the list when consumed: the tick fills, then the
+/// row folds away before the save runs. If the product is still listed after
+/// the save (an error, or the History tab), the row unfolds again.
+class _ProductRow extends StatefulWidget {
   const _ProductRow({
+    super.key,
     required this.product,
     required this.now,
     required this.busy,
@@ -865,6 +892,90 @@ class _ProductRow extends StatelessWidget {
   final Product product;
   final DateTime now;
   final bool busy, first, last;
+  final Future<void> Function(Product) onConsume;
+  final ValueChanged<Product> onOpen, onEdit, onRemove;
+  @override
+  State<_ProductRow> createState() => _ProductRowState();
+}
+
+class _ProductRowState extends State<_ProductRow>
+    with SingleTickerProviderStateMixin {
+  late final presence = AnimationController(
+    vsync: this,
+    duration: TazeMotion.short,
+    value: 1,
+  );
+  bool leaving = false;
+
+  Future<void> consume(Product product) async {
+    if (leaving) return;
+    confirmHaptic();
+    final animate = !TazeMotion.reduced(context);
+    setState(() => leaving = true);
+    try {
+      if (animate) {
+        // Let the filled tick register before the row folds.
+        await Future<void>.delayed(const Duration(milliseconds: 90));
+        if (!mounted) return;
+        await presence.animateTo(0, curve: TazeMotion.exit);
+      }
+      await widget.onConsume(product);
+    } finally {
+      if (mounted) {
+        setState(() => leaving = false);
+        if (animate) {
+          presence.animateTo(1, curve: TazeMotion.enter);
+        } else {
+          presence.value = 1;
+        }
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    presence.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizeTransition(
+    sizeFactor: presence,
+    axisAlignment: -1,
+    child: FadeTransition(
+      opacity: presence,
+      child: _ProductRowBody(
+        product: widget.product,
+        now: widget.now,
+        busy: widget.busy || leaving,
+        consuming: leaving,
+        first: widget.first,
+        last: widget.last,
+        onConsume: consume,
+        onOpen: widget.onOpen,
+        onEdit: widget.onEdit,
+        onRemove: widget.onRemove,
+      ),
+    ),
+  );
+}
+
+class _ProductRowBody extends StatelessWidget {
+  const _ProductRowBody({
+    this.consuming = false,
+    required this.product,
+    required this.now,
+    required this.busy,
+    required this.first,
+    required this.last,
+    required this.onConsume,
+    required this.onOpen,
+    required this.onEdit,
+    required this.onRemove,
+  });
+  final Product product;
+  final DateTime now;
+  final bool busy, first, last, consuming;
   final ValueChanged<Product> onConsume, onOpen, onEdit, onRemove;
 
   void details(BuildContext context) {
@@ -998,10 +1109,14 @@ class _ProductRow extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: FilledButton.icon(
-                          onPressed: busy ? null : () => act(onConsume),
-                          icon: const TazeIconView(TazeIcon.check, size: 20),
-                          label: const Text('Tükettim'),
+                        child: Pressable(
+                          enabled: !busy,
+                          scale: .97,
+                          child: FilledButton.icon(
+                            onPressed: busy ? null : () => act(onConsume),
+                            icon: const TazeIconView(TazeIcon.check, size: 20),
+                            label: const Text('Tükettim'),
+                          ),
                         ),
                       ),
                       if (product.openedAt == null) ...[
@@ -1142,14 +1257,29 @@ class _ProductRow extends StatelessWidget {
             if (!consumed)
               Padding(
                 padding: const EdgeInsets.only(right: TazeSpace.sm),
-                child: IconButton.outlined(
-                  onPressed: busy ? null : () => onConsume(product),
-                  tooltip: '${product.name}: tükettim',
-                  style: IconButton.styleFrom(
-                    foregroundColor: scheme.primary,
-                    side: BorderSide(color: line),
+                child: Pressable(
+                  enabled: !busy,
+                  scale: .88,
+                  child: IconButton.outlined(
+                    onPressed: busy ? null : () => onConsume(product),
+                    tooltip: '${product.name}: tükettim',
+                    style: IconButton.styleFrom(
+                      foregroundColor: consuming
+                          ? scheme.onPrimary
+                          : scheme.primary,
+                      backgroundColor: consuming ? scheme.primary : null,
+                      disabledForegroundColor: consuming
+                          ? scheme.onPrimary
+                          : null,
+                      disabledBackgroundColor: consuming
+                          ? scheme.primary
+                          : null,
+                      side: BorderSide(
+                        color: consuming ? scheme.primary : line,
+                      ),
+                    ),
+                    icon: const TazeIconView(TazeIcon.check, size: 20),
                   ),
-                  icon: const TazeIconView(TazeIcon.check, size: 20),
                 ),
               )
             else

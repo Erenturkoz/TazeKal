@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'taze_icons.dart';
+import 'taze_motion.dart';
 
 /// 4 dp tabanlı aralık ölçeği. Ekranlarda serbest sayı yerine bunlar kullanılır.
 abstract final class TazeSpace {
@@ -285,6 +286,18 @@ abstract final class TazeTheme {
                 : scheme.onSurfaceVariant,
           ),
         ),
+      ),
+      // Aynı sakin geçiş her platformda; azaltılmış hareket açıksa anında.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: TazePageTransitionsBuilder(),
+          // iOS'ta kenardan kaydırarak geri dönme hareketi korunur.
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: TazePageTransitionsBuilder(),
+          TargetPlatform.linux: TazePageTransitionsBuilder(),
+          TargetPlatform.macOS: TazePageTransitionsBuilder(),
+          TargetPlatform.windows: TazePageTransitionsBuilder(),
+        },
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surface,
