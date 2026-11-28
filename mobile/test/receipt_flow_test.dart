@@ -65,7 +65,7 @@ void main() {
       );
       await tester.tap(find.byType(Checkbox).at(1));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Bilgileri düzenle'));
+      await tester.tap(find.byTooltip('Bilgileri düzenle'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Son tüketim tarihi'),
@@ -84,11 +84,11 @@ void main() {
       await tester.tap(find.text('Kaydet'));
       await tester.pumpAndSettle();
       expect(saved, isEmpty);
-      expect(find.text('1 / 1 ürün hazır'), findsOneWidget);
+      expect(find.text('2 ürün bulundu'), findsOneWidget);
       await tester.tap(find.text('1 ürünü stoka ekle'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Ürünler kaydedilemedi'), findsOneWidget);
-      expect(find.text('1 / 1 ürün hazır'), findsOneWidget);
+      expect(find.text('1 ürünü stoka ekle'), findsOneWidget);
       await tester.tap(find.text('1 ürünü stoka ekle'));
       await tester.pumpAndSettle();
       expect(saved.single.name, 'SÜT 1 L');
@@ -120,4 +120,40 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  testWidgets('Storage place is chosen on the review list without the form', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    List<Product> saved = [];
+    await tester.pumpWidget(
+      host(
+        ReceiptScreen(
+          scanner: FakeScanner()..result = 'TAVUK 1 KG 189,00\nYOĞURT 80,00',
+          onSave: (products) async => saved = products,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Kamerayla fişi tara'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ürün listesini hazırla'));
+    await tester.pumpAndSettle();
+    // Chicken in the fridge gets an estimate; the pantry has none.
+    expect(find.textContaining('Tahmini'), findsWidgets);
+    await tester.tap(find.bySemanticsLabel('Kiler olarak sakla').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Dondurucu olarak sakla').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tahmini'), findsNothing);
+    expect(find.text('1 adet · Tarih yok'), findsNWidgets(2));
+    await tester.tap(find.text('2 ürünü stoka ekle'));
+    await tester.pumpAndSettle();
+    expect(saved.map((p) => p.location), ['Kiler', 'Dondurucu']);
+    expect(saved.first.expiresAt, isNull);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

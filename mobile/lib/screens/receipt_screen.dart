@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../data/product_repository.dart';
 import '../data/form_draft.dart';
+import '../design/taze_icons.dart';
+import '../design/taze_theme.dart';
 import '../widgets/draft_status.dart';
 import '../domain/product.dart';
 import '../domain/receipt.dart';
@@ -209,6 +211,44 @@ class _ReceiptScreenState extends State<ReceiptScreen>
     );
   }
 
+  /// Moves an item to another storage place. Automatic estimates follow the
+  /// new place; a date the user typed from the package is kept.
+  void setLocation(int index, String location) {
+    final current = reviewed[index] ?? suggested(items![index]);
+    if (current.location == location) return;
+    final keepDate = current.expirySource == 'label';
+    final profile = keepDate
+        ? null
+        : ShelfLifeProfile.suggest(current.name, location, null);
+    final base = calendarDay(current.purchasedAt);
+    setState(() {
+      reviewed[index] = Product(
+        id: current.id,
+        name: current.name,
+        quantity: current.quantity,
+        location: location,
+        purchasedAt: current.purchasedAt,
+        expiresAt: keepDate
+            ? current.expiresAt
+            : profile == null
+            ? null
+            : addCalendarDays(base, profile.days),
+        expirySource: keepDate
+            ? current.expirySource
+            : profile == null
+            ? 'unknown'
+            : 'estimated',
+        shelfLifeProfileId: keepDate ? current.shelfLifeProfileId : profile?.id,
+        openedAt: current.openedAt,
+        afterOpeningDays: current.afterOpeningDays,
+        openingProfileId: current.openingProfileId,
+        coldStorageConfirmed: current.coldStorageConfirmed,
+        status: current.status,
+      );
+    });
+    saveDraft();
+  }
+
   Future<void> review(int index) async {
     final item = items![index];
     final product = await Navigator.push<Product>(
@@ -325,7 +365,6 @@ class _ReceiptScreenState extends State<ReceiptScreen>
   Widget build(BuildContext context) {
     final list = items;
     final selected = list == null ? 0 : list.length - excluded.length;
-    final ready = reviewed.keys.where((i) => !excluded.contains(i)).length;
     final locked = busy || saving;
     final scheme = Theme.of(context).colorScheme;
     return PopScope(
@@ -389,21 +428,26 @@ class _ReceiptScreenState extends State<ReceiptScreen>
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
               child: ListView(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.fromLTRB(
+                  TazeSpace.page,
+                  24,
+                  TazeSpace.page,
+                  24,
+                ),
                 children: [
                   Text(
                     list == null
                         ? 'Bir fiş, düzenli bir mutfak.'
-                        : '$ready / $selected ürün hazır',
+                        : '${list.length} ürün bulundu',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     list == null
                         ? 'Fişi düz bir zeminde ve iyi ışıkta çek. Metni cihazında okuyup kontrolüne sunacağız.'
-                        : 'Fişte ambalaj tarihi bulunmaz. Uygun ürünlere tahmin ekledik; diğerleri tarihsiz kaydedilebilir. İstersen bilgileri düzenle, ürün olmayan satırları çıkar.',
+                        : 'Ürün olmayan satırların işaretini kaldır ve saklama yerini seç. Fişte son tüketim tarihi yazmaz; gösterilen tarihler tahmindir.',
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: list == null ? 24 : TazeSpace.lg),
                   if (list == null) ...[
                     FilledButton.tonalIcon(
                       onPressed: locked
@@ -440,59 +484,23 @@ class _ReceiptScreenState extends State<ReceiptScreen>
                       'Fiş fotoğrafı ve metni sunucumuza gönderilmez. Ürünler yalnızca sen onayladığında kaydedilir.',
                     ),
                   ] else ...[
-                    for (var i = 0; i < list.length; i++)
-                      Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                controlAffinity:
-                                    ListTileControlAffinity.leading,
-                                title: Text(reviewed[i]?.name ?? list[i].name),
-                                subtitle: Text(
-                                  excluded.contains(i)
-                                      ? 'Eklenmeyecek'
-                                      : reviewed.containsKey(i)
-                                      ? '${reviewed[i]!.quantity} • ${reviewed[i]!.location}\n${reviewed[i]!.usesPurchaseEstimate ? 'Tahmini: ' : ''}${displayDate(reviewed[i]!.expiresAt)}'
-                                      : 'Ambalaj tarihi ve ürün bilgileri bekleniyor',
-                                ),
-                                value: !excluded.contains(i),
-                                onChanged: locked
-                                    ? null
-                                    : (v) => setState(() {
-                                        if (v == true) {
-                                          excluded.remove(i);
-                                        } else {
-                                          excluded.add(i);
-                                        }
-                                        saveDraft();
-                                      }),
-                              ),
-                              if (!excluded.contains(i))
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: TextButton.icon(
-                                    onPressed: locked ? null : () => review(i),
-                                    icon: Icon(
-                                      reviewed.containsKey(i)
-                                          ? Icons.edit_outlined
-                                          : Icons.fact_check_outlined,
-                                    ),
-                                    label: Text(
-                                      reviewed.containsKey(i)
-                                          ? 'Bilgileri düzenle'
-                                          : 'Kontrol et ve tarih seç',
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    _ReviewList(
+                      items: list,
+                      reviewed: reviewed,
+                      excluded: excluded,
+                      locked: locked,
+                      onToggle: (i, include) => setState(() {
+                        if (include) {
+                          excluded.remove(i);
+                        } else {
+                          excluded.add(i);
+                        }
+                        saveDraft();
+                      }),
+                      onLocation: setLocation,
+                      onEdit: review,
+                    ),
+                    const SizedBox(height: TazeSpace.sm),
                     TextButton(
                       onPressed: locked
                           ? null
@@ -530,6 +538,252 @@ class _ReceiptScreenState extends State<ReceiptScreen>
                       child: const Text('Fiş metnini yeniden düzenle'),
                     ),
                   ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const _places = ['Buzdolabı', 'Kiler', 'Dondurucu'];
+
+/// Compact review list: one row per receipt line with include toggle,
+/// storage choice and an edit shortcut.
+class _ReviewList extends StatelessWidget {
+  const _ReviewList({
+    required this.items,
+    required this.reviewed,
+    required this.excluded,
+    required this.locked,
+    required this.onToggle,
+    required this.onLocation,
+    required this.onEdit,
+  });
+  final List<ReceiptItem> items;
+  final Map<int, Product> reviewed;
+  final Set<int> excluded;
+  final bool locked;
+  final void Function(int, bool) onToggle;
+  final void Function(int, String) onLocation;
+  final void Function(int) onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(TazeRadius.md),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(TazeRadius.md),
+        child: Column(
+          children: [
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0)
+                Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
+              _ReviewRow(
+                name: reviewed[i]?.name ?? items[i].name,
+                product: reviewed[i],
+                quantity: reviewed[i]?.quantity ?? items[i].quantity,
+                included: !excluded.contains(i),
+                locked: locked,
+                onToggle: (v) => onToggle(i, v),
+                onLocation: (l) => onLocation(i, l),
+                onEdit: () => onEdit(i),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReviewRow extends StatelessWidget {
+  const _ReviewRow({
+    required this.name,
+    required this.product,
+    required this.quantity,
+    required this.included,
+    required this.locked,
+    required this.onToggle,
+    required this.onLocation,
+    required this.onEdit,
+  });
+  final String name, quantity;
+  final Product? product;
+  final bool included, locked;
+  final ValueChanged<bool> onToggle;
+  final ValueChanged<String> onLocation;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final muted = scheme.onSurfaceVariant;
+    final p = product;
+    final dateText = p?.expiresAt == null
+        ? 'Tarih yok'
+        : '${p!.usesPurchaseEstimate ? 'Tahmini ' : 'SKT '}${displayDate(p.expiresAt)}';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Checkbox(
+                value: included,
+                onChanged: locked ? null : (v) => onToggle(v ?? false),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: included ? null : muted,
+                        decoration: included
+                            ? null
+                            : TextDecoration.lineThrough,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      included ? '$quantity · $dateText' : 'Eklenmeyecek',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: muted,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (included)
+                IconButton(
+                  tooltip: 'Bilgileri düzenle',
+                  onPressed: locked ? null : onEdit,
+                  icon: Icon(Icons.edit_outlined, size: 20, color: muted),
+                ),
+            ],
+          ),
+          if (included)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+              child: _PlacePicker(
+                value: p?.location ?? 'Buzdolabı',
+                enabled: !locked,
+                onChanged: onLocation,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Three-way storage switch: Buzdolabı / Kiler / Dondurucu.
+class _PlacePicker extends StatelessWidget {
+  const _PlacePicker({
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+  });
+  final String value;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        for (final place in _places)
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(right: place == _places.last ? 0 : 6),
+              child: _PlaceChip(
+                style: StorageStyle.of(place),
+                selected: place == value,
+                enabled: enabled,
+                outline: scheme.outlineVariant,
+                onTap: () => onChanged(place),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _PlaceChip extends StatelessWidget {
+  const _PlaceChip({
+    required this.style,
+    required this.selected,
+    required this.enabled,
+    required this.outline,
+    required this.onTap,
+  });
+  final StorageStyle style;
+  final bool selected, enabled;
+  final Color outline;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected
+        ? style.foreground(context)
+        : Theme.of(context).colorScheme.onSurfaceVariant;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: '${style.name} olarak sakla',
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? style.background(context) : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(TazeRadius.sm),
+          side: BorderSide(
+            color: selected ? style.foreground(context) : outline,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(TazeRadius.sm),
+          onTap: enabled && !selected ? onTap : null,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TazeIconView(style.icon, size: 18, color: fg),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      style.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: fg,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
